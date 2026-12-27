@@ -17,6 +17,16 @@ pub fn prepare_usb_with_options(
     target: &std::path::Path,
     replace_existing: bool,
 ) -> anyhow::Result<workflow::PrepareReport> {
+    prepare_usb_with_options_and_jobs(target, replace_existing, 4)
+}
+
+/// Prepare a USB with a maximum number of concurrent track analyses.
+/// Callers must obtain the user's consent before replacing an existing library.
+pub fn prepare_usb_with_options_and_jobs(
+    target: &std::path::Path,
+    replace_existing: bool,
+    jobs: usize,
+) -> anyhow::Result<workflow::PrepareReport> {
     use anyhow::{bail, Context};
     use std::time::Duration;
 
@@ -50,7 +60,7 @@ pub fn prepare_usb_with_options(
         "rekordbox-to-engine-captures-{}",
         uuid::Uuid::new_v4()
     ));
-    workflow::prepare(&plan, &analyzer, &captures)
+    workflow::prepare_with_jobs(&plan, &analyzer, &captures, jobs)
 }
 
 fn saved_key_detection() -> Option<bool> {
